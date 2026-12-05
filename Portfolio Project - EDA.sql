@@ -32,3 +32,62 @@ WHERE percentage_laid_off =1
 ORDER BY funds_raised_millions DESC;
 -- BritishVolt looks like an Ev company, Quibi- I recognized that company - raided like 2 billions dollars and went under- ouch
 
+-- SOMEWHAT TOUGHER AND MOSTLY USING GROUP BY ------
+
+-- Companies with the biggest single layoffs
+SELECT company, total_laid_off
+FROM layoffs_staging2
+ORDER BY 2 DESC
+LIMIT 5;
+-- now that just on a sigle day
+
+-- Companies with the most total layoffs
+SELECT company, SUM(total_laid_off)
+FROM layoffs_staging2
+GROUP BY company
+ORDER BY 2 DESC
+LIMIT 5;
+
+
+-- by location
+SELECT location,SUM(total_laid_off)
+FROM layoffs_staging2
+GROUP BY location
+ORDER BY 2 DESC;
+
+-- this is total in the past 3 years or in the dataset
+SELECT country, SUM(total_laid_off)
+FROM layoffs_staging2
+GROUP BY country
+ORDER BY 2 DESC;
+
+SELECT YEAR(date), SUM(total_laid_off)
+FROM layoffs_staging2
+WHERE YEAR(date) IS NOT NULL
+GROUP BY YEAR(date)
+ORDER BY 1 ASC;
+
+
+SELECT month(date), SUM(total_laid_off)
+FROM layoffs_staging2
+WHERE month(date) IS NOT NULL
+GROUP BY month(date)
+ORDER BY 1 ASC;
+
+SELECT substring(date,1,7), SUM(total_laid_off)
+FROM layoffs_staging2
+WHERE month(date) IS NOT NULL
+GROUP BY substring(date,1,7)
+ORDER BY 1 ASC;
+
+
+
+SELECT industry, SUM(total_laid_off)
+FROM layoffs_staging2
+GROUP BY industry
+ORDER BY 2 ASC;
+
+SELECT stage, SUM(total_laid_off)
+FROM layoffs_staging2
+GROUP BY stage
+ORDER BY 2 ASC;
