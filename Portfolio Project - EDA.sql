@@ -91,3 +91,47 @@ SELECT stage, SUM(total_laid_off)
 FROM layoffs_staging2
 GROUP BY stage
 ORDER BY 2 ASC;
+
+
+-- TOUGHER QUERIES----------------------------------
+
+-- Ealier we looked at Companies with the most layoffs. Now let's look at that per year. It's a little more diffcult.
+
+WITH Company_year AS
+(
+SELECT company, YEAR(date) AS years, SUM(total_laid_off) as total_laid_off
+FROM layoffs_staging2
+WHERE YEAR(date) IS NOT NULL
+GROUP BY company, YEAR(date)
+),
+Company_Year_RANK AS 
+(
+SELECT company, years, total_laid_off, DENSE_RANK() OVER (PARTITION BY years ORDER BY total_laid_off DESC) AS Ranking
+FROM Company_year
+)
+SELECT company, years, total_laid_off, ranking
+FROM Company_Year_RANK
+WHERE ranking <= 3
+AND years is not null
+ORDER BY years ASC, total_laid_off DESC;
+
+-- Rolling total of Layoffs Per Month
+SELECT substring(date,1,7) AS Month, SUM(total_laid_off) AS total_laid_off
+FROM layoffs_staging2
+WHERE month(date) IS NOT NULL
+GROUP BY Month
+ORDER BY 1 ASC; 
+
+-- now we use it in CTE so we can wuery off of it
+
+WITH DATE_CTE AS
+(
+SELECT substring(date,1,7) AS Month, SUM(total_laid_off) AS total_laid_off
+FROM layoffs_staging2
+WHERE month(date) IS NOT NULL
+GROUP BY Month
+ORDER BY 1 ASC
+)
+SELECT Month, SUM(total_laid_off) over (ORDER BY Month ASC) AS Rolling_total
+FROM DATE_CTE
+ORDER BY Month ASC;
